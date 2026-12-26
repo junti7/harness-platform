@@ -1,0 +1,100 @@
+{
+  "task": "DOT daily Saju migration with life-oriented interpretation and detailed seasonal relationships",
+  "status": "residual_risk",
+  "governance_bootstrap": [
+    {
+      "path": "CLAUDE.md",
+      "read_at": "2026-12-26T17:47:15.322996+09:00",
+      "summary": "Read before changes; retain approval gates and verify actual runtime before completion."
+    },
+    {
+      "path": "docs/governance/LLM_GROUND_RULES.md",
+      "read_at": "2026-12-26T17:47:15.322996+09:00",
+      "summary": "Read before changes; use commit/push/selective deployment and preserve dirty production work."
+    }
+  ],
+  "verification": [
+    {
+      "name": "Macmini production inventory",
+      "target": "macmini service",
+      "command": "SSH openclaw health --json; openclaw cron list --all --json",
+      "result": "Gateway and Discord connected; 4 cron jobs; old Saju enabled, 5 consecutive timeouts; Gmail disabled."
+    },
+    {
+      "name": "Macmini contextual Saju source query",
+      "target": "macmini api",
+      "command": "DOT controller saju --date 2026-12-26",
+      "result": "ok=true; delivery_contract_passed=true; daily_history saved for 2026-12-26; sources=7; latency_ms=71698; cache_hit=False; query_id=5017fa96-4633-42d1-84ec-07c13fd7c5b6",
+      "artifact_sha256": "6e8aed5dc3bdc842f6c82c5a028565c15143d80cee469b101dc16f73532af228"
+    },
+    {
+      "name": "Private rollback snapshot",
+      "target": "macmini runtime",
+      "command": "DOT controller snapshot",
+      "result": "4-job private cron snapshot; /Users/juntaepark/.local/state/harness-dot/backups/20261226T083723Z-96e668fedcc944618de81ff2d0e208a8.json; sha256=301eca884a454cf73ef3b7bf4040800c43a5be017dfcf335ff5f081c1bf3137f; no jobs/services mutated."
+    },
+    {
+      "name": "DOT saved schedule API",
+      "target": "automation api",
+      "command": "automations create/update/peek",
+      "result": "Daily 06:05 Asia/Seoul task active; next recorded run 2026-12-27T06:05:00+09:00. Rehearsal saved. No execution or delivery success inferred from registration."
+    },
+    {
+      "name": "Controller safety tests",
+      "target": "local",
+      "command": ".venv/bin/python -m pytest tests/test_dot_control.py -q",
+      "result": "8 passed; wrong host, private stdin transport, ambiguous timeout without retry, failed transport, stale target, malformed source payload and exact baseline covered."
+    },
+    {
+      "name": "Skill structure validation",
+      "target": "local",
+      "command": ".venv/bin/python /Users/juntae.park/.codex/skills/.system/skill-creator/scripts/quick_validate.py .agents/skills/harness-dot",
+      "result": "Skill is valid."
+    },
+    {
+      "name": "Macmini DOT application prerequisite",
+      "target": "macmini process",
+      "command": "codesign --verify --deep --strict ~/Applications/ChatGPT.app; version and pgrep",
+      "result": "26.1218.51550 signature valid, process started. Login/computer access/scheduled execution not verified."
+    }
+  ],
+  "automation_records": {
+    "daily": "Automation_2bb39e5bd1d48191b6147acb047ab280",
+    "rehearsal": "Automation_3a8f8f2f8568819186e12d73c76bede0",
+    "environment_selection": "inherited",
+    "environments": null
+  },
+  "requirements": [
+    {
+      "name": "report contract and exact profile",
+      "status": "pass"
+    },
+    {
+      "name": "grounded source and correct target",
+      "status": "pass"
+    },
+    {
+      "name": "DOT saved schedule",
+      "status": "pass"
+    },
+    {
+      "name": "real DOT scheduled report",
+      "status": "not_verified"
+    },
+    {
+      "name": "always-on Macmini execution",
+      "status": "not_verified"
+    },
+    {
+      "name": "verified old cron cutover",
+      "status": "not_verified"
+    }
+  ],
+  "review_gap": "Default Antigravity Gemini Flash Low not in agy models; no red_team_clear claimed; ready review brief in migration record.",
+  "unrelated_work_preserved": [
+    "scripts/openclaw_watchdog.sh",
+    "scripts/openclaw_cron_recovery.py",
+    "tests/test_openclaw_cron_recovery.py",
+    "existing dirty Macmini worktree"
+  ]
+}
