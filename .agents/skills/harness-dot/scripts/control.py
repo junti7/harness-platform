@@ -6,6 +6,7 @@ import argparse
 from datetime import date, datetime
 import json
 from pathlib import Path
+import re
 import shlex
 import socket
 import subprocess
@@ -87,17 +88,62 @@ def main(req):
         # Scope its existing versioned key to this exact DOT request so a change
         # in birthplace, priorities or relationship question cannot reuse it.
         entry = """
-import argparse, hashlib, io, json, sys
+import hashlib, json, os, subprocess, sys
+from pathlib import Path
 from scripts import openclaw_codex_bridge as bridge
 request = json.load(sys.stdin)
 question = request["question"]
-bridge.NOTEBOOKLM_CACHE_VERSION = "dot-context-v1:"+hashlib.sha256(question.encode()).hexdigest()
-sys.stdin = io.StringIO(question)
-args = argparse.Namespace(question_stdin=True, timeout=request["timeout"], format="relay", output=None)
-raise SystemExit(bridge.command_saju_notebook_query(args) or 0)
+# These are identifiable lecture/academic texts, not a certification of their
+# predictive validity or bibliographic completeness. No cafe/wiki/news fallback.
+source_ids = ["22bb9419-0501-47fd-8d58-d8473e1bdc52", "5643b9ae-8b51-4ce7-96c8-029e8f591897",
+              "6c95e4e3-c6d2-427a-88f4-16bc3c6891de", "e30cebeb-094e-4a07-86ed-f9c2cfbe3b6e"]
+bridge.NOTEBOOKLM_CACHE_VERSION = "dot-curated-v2:"+hashlib.sha256(json.dumps([question, source_ids], ensure_ascii=False).encode()).hexdigest()
+def limited_query(notebook_id, grounded_question, *, timeout_s):
+    detected = bridge._detect_nlm()
+    if not detected.get("path"):
+        raise RuntimeError("source runtime unavailable")
+    interpreter = Path(detected["path"]).resolve().parent/"python"
+    helper = 'import json,sys; from notebooklm_tools.cli.utils import get_client; from notebooklm_tools.services import chat; r=json.load(sys.stdin); c=get_client(None); result=chat.query(c,r["notebook_id"],r["question"],source_ids=r["source_ids"],timeout=r["timeout"]); result.pop("question",None); print(json.dumps(result,ensure_ascii=False))'
+    env = {k:v for k,v in os.environ.items() if k in {"PATH","HOME","LANG","LC_ALL","TMPDIR","NO_COLOR"} or k.startswith(("NLM_","NOTEBOOKLM_"))}
+    p = subprocess.run([str(interpreter), "-c", helper],
+                       input=json.dumps({"notebook_id":notebook_id,"question":grounded_question,
+                                         "source_ids":source_ids,"timeout":timeout_s},ensure_ascii=False),
+                       text=True, capture_output=True, timeout=timeout_s+10, env=env)
+    if p.returncode:
+        raise RuntimeError("curated source query failed")
+    data = json.loads(p.stdout)
+    used = data.get("sources_used")
+    if not isinstance(used,list) or not used or set(used)-set(source_ids):
+        raise RuntimeError("curated source selection unverified")
+    return {"binary":detected["path"],"payload":data}
+# Keep the existing calendar enrichment, answer contract, audit, cache and history;
+# replace only the transport to pass supported explicit source_ids.
+bridge._run_nlm_private_query = limited_query
+payload = bridge.query_saju_notebook(question, timeout_s=request["timeout"])
+payload["dot_allowed_source_ids"] = source_ids
+print(json.dumps(payload,ensure_ascii=False))
+raise SystemExit(0 if payload.get("ok") is True else 2)
 """
-        return invoke([bridge[0], "-c", entry], timeout=timeout+45,
-                      stdin=json.dumps({"question": question, "timeout": timeout}, ensure_ascii=False))
+        raw = invoke([bridge[0], "-c", entry], timeout=timeout+45,
+                     stdin=json.dumps({"question": question, "timeout": timeout}, ensure_ascii=False))
+        if raw.get("ok") is not True:
+            return raw
+        answer = raw.get("result") or {}
+        catalog = invoke(bridge+["saju-notebook-sources"], timeout=85)
+        used = answer.get("sources_used") or []
+        return {"ok": True, "delivery_text": answer.get("answer"),
+                "delivery_contract_passed": raw.get("query_plan", {}).get("delivery_contract_passed"),
+                "daily_history": raw.get("daily_history"), "query_id": raw.get("query_id"),
+                "latency_ms": raw.get("latency_ms"), "cache_hit": raw.get("cache", {}).get("hit"),
+                "evidence": {"notebook": raw.get("notebook"),
+                             "sources_used": answer.get("sources_used"),
+                             "source_catalog": [item for item in catalog.get("matches", []) if item.get("id") in used],
+                             "allowed_source_ids": raw.get("dot_allowed_source_ids"),
+                             "citation_data": {k: v for k, v in answer.items()
+                                               if k not in ("answer", "question", "sources_used")},
+                             "trust": raw.get("trust"), "instruction_policy": raw.get("instruction_policy")},
+                "report_release": {"approved": False,
+                                   "reason": "requires_calendar_and_source_claim_review"}}
     return {"ok": False, "error": "unsupported_action"}
 
 try:
@@ -123,13 +169,17 @@ def daily_question(target: date) -> str:
         "해석에 대응하는 관찰 신호와 대화·행동 예시를 제안하고, 원문 근거가 없으면 밝혀 주세요. "
         "출생지는 서울로 확인됐습니다. 입력 출생 시각은 KST 원시각 그대로 유지하며, "
         "현재 보강 계산이 경도 보정을 적용하지 않는 한 임의의 30분 보정이나 가짜 절입 시각을 만들지 마세요. "
+        "신뢰성이 최우선입니다. 핵심 결론마다 실제 선택된 자료의 문서명과 인용을 붙이고 "
+        "계산 사실·전통 해석·일반적 행동 제안을 구분하세요. 자료에 없는 저자·쪽수는 만들지 마세요. "
+        "절반 시각 이동을 채택하는 교안과 현재 KST 계산이 충돌하면 그 차이를 밝히고 "
+        "검증되지 않은 정확한 길흉 시간대를 확정하지 마세요. "
         "각 영역에서 명리학적 해석과 현실적 행동 제안을 구분하고 실제 일정이나 사건을 만들지 마세요. "
         "전날의 성공한 실제 도구 결과와 같은 요소를 비교할 때만 전날 대비를 설명하고, "
         "비교 자료가 없으면 정확히 '전날 대비: 비교 자료 부족'이라고 하세요. "
         "오전·오후·저녁 모두의 근거가 있을 때만 '해당일 시간 흐름:' 한 문장으로 설명하고, "
         "없으면 '해당일 시간 흐름: 비교 자료 부족'이라고 하세요. "
-        "'좋은 시간대:HH:MM~HH:MM - 쉬운 이유'와 '피할 시간대:HH:MM~HH:MM - 쉬운 이유'를 "
-        "각각 별도 단락으로 한 번 포함하세요. 마지막에 행동 요령 한 문장. "
+        "기존 도구 계약 때문에 시간대 항목이 필요하더라도, 적용한 계산 관례와 미검증 한계를 "
+        "명시하고 이를 확정된 예측이라고 쓰지 마세요. 마지막에 행동 요령 한 문장. "
         "보고서를 작성할 DOT이 검토할 수 있도록 출처와 추정, 대운 확정 한계를 구분하세요. "
         "특정 사고·질환·수익·만남의 발생을 예언하지 마세요. 출생 시각은 18:37 KST로 유지하세요."
     )
@@ -166,7 +216,46 @@ def validate_saju(payload: dict, target: date | None) -> dict:
     history = payload.get("daily_history")
     if target and (not isinstance(history, dict) or history.get("target_date") != target.isoformat()):
         return {"ok": False, "error": "daily_target_unverified"}
+    audit = audit_citations(text, payload.get("evidence"))
+    if audit["ok"] is not True:
+        return {"ok": False, "error": "citation_evidence_unverified", "citation_audit": audit,
+                "query_id": payload.get("query_id")}
+    payload["citation_audit"] = audit
     return payload
+
+
+def audit_citations(text: str, evidence: object) -> dict:
+    if not isinstance(evidence, dict):
+        return {"ok": False, "reason": "evidence_missing"}
+    data = evidence.get("citation_data")
+    if not isinstance(data, dict) or not isinstance(data.get("citations"), dict) or not isinstance(data.get("references"), list):
+        return {"ok": False, "reason": "citation_map_missing"}
+    used = evidence.get("sources_used")
+    allowed = evidence.get("allowed_source_ids")
+    if not isinstance(used, list) or not used or not isinstance(allowed, list) or set(used)-set(allowed):
+        return {"ok": False, "reason": "source_selection_unverified"}
+    catalog = {x.get("id"): x.get("title") for x in evidence.get("source_catalog", []) if isinstance(x, dict)}
+    numbers = set()
+    for group in re.findall(r"\[([0-9,\-\s]+)\]", text):
+        for part in group.split(","):
+            if "-" in part:
+                pair = part.strip().split("-")
+                if len(pair)!=2 or not all(x.strip().isdigit() for x in pair):
+                    return {"ok": False, "reason": "invalid_citation_range"}
+                first,last = map(int,pair)
+                if first>last or last-first>1000:
+                    return {"ok": False, "reason": "invalid_citation_range"}
+                numbers.update(str(x) for x in range(first,last+1))
+            elif part.strip().isdigit():
+                numbers.add(str(int(part)))
+    if not numbers:
+        return {"ok": False, "reason": "no_inline_citations"}
+    refs = {(str(r.get("citation_number")),r.get("source_id")) for r in data["references"]
+            if isinstance(r,dict) and isinstance(r.get("cited_text"),str) and r["cited_text"].strip()}
+    unresolved = [n for n in numbers if data["citations"].get(n) not in used
+                  or not catalog.get(data["citations"].get(n)) or (n,data["citations"].get(n)) not in refs]
+    return {"ok": not unresolved, "scope": "citation_identity_and_excerpt_presence_only",
+            "unresolved": sorted(unresolved,key=int), "semantic_claim_review": "not_verified"}
 
 
 def main() -> int:

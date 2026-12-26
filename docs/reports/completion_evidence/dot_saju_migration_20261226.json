@@ -1,6 +1,6 @@
 {
   "task": "DOT daily Saju migration with life-oriented interpretation and detailed seasonal relationships",
-  "status": "residual_risk",
+  "status": "blocked",
   "governance_bootstrap": [
     {
       "path": "CLAUDE.md",
@@ -43,7 +43,7 @@
       "name": "Controller safety tests",
       "target": "local",
       "command": ".venv/bin/python -m pytest tests/test_dot_control.py -q",
-      "result": "8 passed; wrong host, private stdin transport, ambiguous timeout without retry, failed transport, stale target, malformed source payload and exact baseline covered."
+      "result": "9 passed; includes unknown/unselected citation rejection and private stdin/transport/date checks."
     },
     {
       "name": "Skill structure validation",
@@ -56,37 +56,76 @@
       "target": "macmini process",
       "command": "codesign --verify --deep --strict ~/Applications/ChatGPT.app; version and pgrep",
       "result": "26.1218.51550 signature valid, process started. Login/computer access/scheduled execution not verified."
+    },
+    {
+      "name": "Deployed Macmini controller source check",
+      "target": "macmini service",
+      "command": "SSH /usr/bin/python3 .agents/skills/harness-dot/scripts/control.py saju",
+      "result": "ok=true; delivery_contract_passed=true; target_date=2026-12-26; history saved; cache_hit=False; source_count=8; latency_ms=66060; query_id=12be9038-9fba-40f2-9ce2-5eb46ba9ad92",
+      "artifact_sha256": "ea2d220311af455f51758ffe68288d27de638e1d83b556c4fdc21e9607650984"
+    },
+    {
+      "name": "Actual DOT rehearsal result",
+      "target": "automation api",
+      "command": "automations peek include_recent_runs=true",
+      "result": "Run completed 2026-12-26T08:51:38Z on d24da11418a1; both project paths unavailable, no source command, no reading. Daily task paused; old OpenClaw cron unchanged."
+    },
+    {
+      "name": "Independent astronomical/calendar comparison",
+      "target": "local JPL data verification",
+      "command": "isolated Skyfield verify_calendar.py --ephemeris de440s.bsp --calendar-python project .venv/bin/python --date 2026-12-26",
+      "result": "Birth and target four-pillar calculations agree; four relevant solar term differences 0.120099..18.520520 seconds; historical offset +09:00, DST=0. Scope does not establish interpretive or predictive validity. Artifact docs/reports/saju_calendar_audit_20261226.json."
+    },
+    {
+      "name": "Curated live NotebookLM source query",
+      "target": "macmini api",
+      "command": "DOT controller with explicit source_ids and full provenance",
+      "result": "Live query e95ec8f1-3645-4503-9f78-658e611bf844 succeeded in 64213ms; returned only selected sources; inline citation identity/excerpt checks pass. report_release.approved remains false; semantic claim review not certified."
     }
   ],
   "automation_records": {
     "daily": "Automation_2bb39e5bd1d48191b6147acb047ab280",
     "rehearsal": "Automation_3a8f8f2f8568819186e12d73c76bede0",
     "environment_selection": "inherited",
-    "environments": null
+    "environments": null,
+    "daily_status": "paused",
+    "rehearsal_status": "finished",
+    "rehearsal_run_id": "7a52aa45-8780-8322-a818-ee0b6e5b41de",
+    "rehearsal_conversation_id": "4d2b908e-4e2c-832e-9911-8f8039b52876",
+    "actual_rehearsal_host": "d24da11418a1",
+    "actual_rehearsal_result": "No local project in cloud environment; source command not executed; no reading generated. recorded_status completed is not task success."
   },
   "requirements": [
     {
-      "name": "report contract and exact profile",
+      "name": "exact recorded Gregorian profile and report contract",
       "status": "pass"
     },
     {
-      "name": "grounded source and correct target",
+      "name": "independent birth/2026-12-26 calendar audit",
       "status": "pass"
+    },
+    {
+      "name": "curated source selection and citation identity checks",
+      "status": "pass"
+    },
+    {
+      "name": "all interpretive claims and timing conventions cleared",
+      "status": "not_verified"
     },
     {
       "name": "DOT saved schedule",
       "status": "pass"
     },
     {
-      "name": "real DOT scheduled report",
+      "name": "DOT scheduled source execution",
+      "status": "fail"
+    },
+    {
+      "name": "always-on Macmini task environment",
       "status": "not_verified"
     },
     {
-      "name": "always-on Macmini execution",
-      "status": "not_verified"
-    },
-    {
-      "name": "verified old cron cutover",
+      "name": "old cron cutover",
       "status": "not_verified"
     }
   ],
@@ -96,5 +135,20 @@
     "scripts/openclaw_cron_recovery.py",
     "tests/test_openclaw_cron_recovery.py",
     "existing dirty Macmini worktree"
-  ]
+  ],
+  "deploy": {
+    "method": "MACMINI_SSH_HOST=juntaepark@192.168.0.203 scripts/deploy_to_macmini.sh .agents/skills/harness-dot docs/operations/DOT_SAJU_MIGRATION_20261226.md docs/reports/completion_evidence/dot_saju_migration_20261226.json",
+    "result": "Commit a4f4a3d pushed to origin/main and selectively deployed. Deployed paths diff=0 against origin/main; unrelated dirty production paths preserved. No backend reload or cron cutover performed."
+  },
+  "preview": {
+    "path": "output/dot_saju/relationship_2026_review.md",
+    "status": "conditional reviewed answer with explicit limitations; not automated release"
+  },
+  "residual_risks": [
+    "DOT scheduled cloud environment cannot access local Macmini workspace; app sign-in/computer connection and execution binding needed.",
+    "Mean/apparent solar-time and exact favorable-hour conventions unresolved.",
+    "Direct classical editions and empirical predictive accuracy not verified.",
+    "Default cross-model review unavailable/not claimed."
+  ],
+  "audit_correction": "An initial citation mismatch observation compared different queries and was corrected publicly. A later annual query independently contained unresolved extra citation numbers; only reviewed original excerpts were adopted in the evidence ledger."
 }

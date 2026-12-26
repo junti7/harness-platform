@@ -1,0 +1,6 @@
+skyfield==1.55
+korean-lunar-calendar==0.4.0
+jplephem==2.24
+numpy==2.5.5
+sgp4==2.27
+certifi==2026.11.20

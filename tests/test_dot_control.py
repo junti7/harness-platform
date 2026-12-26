@@ -62,7 +62,11 @@ def test_wrong_host_worker_fails_before_any_operation():
 
 def test_unverified_or_stale_daily_evidence_is_rejected():
     assert control.validate_saju({"ok": True, "delivery_text": "unsupported"}, date(2026, 12, 26))["ok"] is False
-    base = {"ok": True, "delivery_text": "grounded", "delivery_contract_passed": True,
+    evidence = {"sources_used": ["source-1"], "allowed_source_ids": ["source-1"],
+                "source_catalog": [{"id":"source-1","title":"Identifiable source"}],
+                "citation_data": {"citations":{"1":"source-1"},
+                                  "references":[{"citation_number":1,"source_id":"source-1","cited_text":"actual excerpt"}]}}
+    base = {"ok": True, "delivery_text": "grounded [1]", "delivery_contract_passed": True, "evidence":evidence,
             "daily_history": {"target_date": "2026-12-25"}}
     assert control.validate_saju(base, date(2026, 12, 26)) == {"ok": False, "error": "daily_target_unverified"}
     base["daily_history"]["target_date"] = "2026-12-26"
@@ -92,3 +96,16 @@ def test_malformed_history_and_answer_fail_closed():
     assert control.validate_saju(payload, date(2026, 12, 26))["ok"] is False
     payload["delivery_text"] = {"untrusted": "object"}
     assert control.validate_saju(payload, None)["ok"] is False
+
+
+def test_unknown_citations_and_unselected_sources_cannot_pass():
+    evidence = {"sources_used":["a"], "allowed_source_ids":["a"],
+                "source_catalog":[{"id":"a","title":"Actual source"}],
+                "citation_data":{"citations":{"1":"a","2":"a"},"references":[
+                    {"citation_number":1,"source_id":"a","cited_text":"excerpt"},
+                    {"citation_number":2,"source_id":"a","cited_text":"another excerpt"}]}}
+    assert control.audit_citations("supported [1-2]",evidence)["ok"] is True
+    assert control.audit_citations("unsupported [1, 112]",evidence)["unresolved"] == ["112"]
+    assert control.audit_citations("no evidence",evidence)["ok"] is False
+    evidence["sources_used"] = ["unselected"]
+    assert control.audit_citations("unsupported [1]",evidence)["reason"] == "source_selection_unverified"

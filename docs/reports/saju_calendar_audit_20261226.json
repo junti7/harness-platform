@@ -1,0 +1,137 @@
+{
+  "ok": true,
+  "scope": "calendar_cross_check_only_not_predictive_validity",
+  "profile": {
+    "birthplace": "Seoul",
+    "birth_civil_time": "1974-02-02T18:37:00+09:00",
+    "utc_offset_seconds": 32400.0,
+    "dst_seconds": 0.0,
+    "time_policy": "civil KST; no longitude/equation-of-time correction",
+    "input_confirmation": "user confirmed Gregorian date and recorded exact birth time"
+  },
+  "engines": {
+    "sxtwl": "2.0.7",
+    "skyfield": "1.55",
+    "korean_lunar_calendar": "0.4.0"
+  },
+  "ephemeris": {
+    "name": "JPL DE440s",
+    "file": "de440s.bsp",
+    "sha256": "c1c7feeab882263fc493a9d5a5b2ddd71b54826cdf65d8d17a76126b260a49f2",
+    "download_source": "https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de440s.bsp",
+    "checksum_note": "locally recorded content hash, not a publisher checksum comparison"
+  },
+  "audit_tolerance_seconds": 60,
+  "tolerance_note": "acceptance threshold for these event comparisons, not an accuracy guarantee",
+  "contexts": [
+    {
+      "name": "birth",
+      "civil_time": "1974-02-02T18:37:00+09:00",
+      "pillars": [
+        "癸丑",
+        "乙丑",
+        "甲戌",
+        "癸酉"
+      ],
+      "previous_jie": {
+        "index": 1,
+        "civil_time": "1974-01-06T01:19:55.176888+08:00"
+      },
+      "next_jie": {
+        "index": 3,
+        "civil_time": "1974-02-04T13:00:04.737854+08:00"
+      },
+      "on_solar_term_date": false,
+      "independent_day_pillar": "甲戌",
+      "independent_pillars_civil_kst": [
+        "癸丑",
+        "乙丑",
+        "甲戌",
+        "癸酉"
+      ],
+      "four_pillar_agreement": true,
+      "day_pillar_agreement": true,
+      "solar_term_comparisons": [
+        {
+          "role": "previous_jie",
+          "name": "小寒",
+          "sxtwl_kst": "1974-01-06T02:19:55.176888+09:00",
+          "jpl_skyfield_kst": "1974-01-06T02:19:54.997740+09:00",
+          "difference_seconds": 0.179148,
+          "within_audit_tolerance": true,
+          "context_distance_seconds": 2391425.002
+        },
+        {
+          "role": "next_jie",
+          "name": "立春",
+          "sxtwl_kst": "1974-02-04T14:00:04.737854+09:00",
+          "jpl_skyfield_kst": "1974-02-04T14:00:04.617755+09:00",
+          "difference_seconds": 0.120099,
+          "within_audit_tolerance": true,
+          "context_distance_seconds": 156184.618
+        }
+      ]
+    },
+    {
+      "name": "target",
+      "civil_time": "2026-12-26T06:05:00+09:00",
+      "pillars": [
+        "丙午",
+        "庚子",
+        "甲戌",
+        "丁卯"
+      ],
+      "previous_jie": {
+        "index": 23,
+        "civil_time": "2026-12-07T10:52:13.575439+08:00"
+      },
+      "next_jie": {
+        "index": 1,
+        "civil_time": "2027-01-05T22:09:39.384613+08:00"
+      },
+      "on_solar_term_date": false,
+      "independent_day_pillar": "甲戌",
+      "independent_pillars_civil_kst": [
+        "丙午",
+        "庚子",
+        "甲戌",
+        "丁卯"
+      ],
+      "four_pillar_agreement": true,
+      "day_pillar_agreement": true,
+      "solar_term_comparisons": [
+        {
+          "role": "previous_jie",
+          "name": "大雪",
+          "sxtwl_kst": "2026-12-07T11:52:13.575439+09:00",
+          "jpl_skyfield_kst": "2026-12-07T11:52:31.468591+09:00",
+          "difference_seconds": 17.893152,
+          "within_audit_tolerance": true,
+          "context_distance_seconds": 1620748.531
+        },
+        {
+          "role": "next_jie",
+          "name": "小寒",
+          "sxtwl_kst": "2027-01-05T23:09:39.384613+09:00",
+          "jpl_skyfield_kst": "2027-01-05T23:09:57.905133+09:00",
+          "difference_seconds": 18.52052,
+          "within_audit_tolerance": true,
+          "context_distance_seconds": 925497.905
+        }
+      ]
+    }
+  ],
+  "not_verified": [
+    "full Saju year/month boundary rules on solar-term dates",
+    "daewoon start convention",
+    "mean/apparent solar-time alternative",
+    "interpretation source accuracy",
+    "predictive accuracy"
+  ],
+  "references": [
+    "https://ssd.jpl.nasa.gov/doc/de440_de441.html",
+    "https://rhodesmill.org/skyfield/almanac.html#solar-terms",
+    "https://pypi.org/project/korean-lunar-calendar/",
+    "https://astro.kasi.re.kr/life/pageView/1"
+  ]
+}

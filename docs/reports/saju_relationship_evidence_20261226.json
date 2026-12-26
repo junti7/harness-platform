@@ -1,0 +1,108 @@
+{
+  "status": "reviewed_subset_only_not_predictive_validation",
+  "query_artifact_sha256": "056de5b9ae1b35111e3ca5574903e88987e6aebff091ec0ed4b77686ac0c5f9a",
+  "sources": [
+    {
+      "id": "R10",
+      "source_id": "6c95e4e3-c6d2-427a-88f4-16bc3c6891de",
+      "title": "명리심리상담사_전정훈_교안모음.pdf",
+      "source_type": "secondary lecture/academic source",
+      "query_citation_number": 10,
+      "verified_short_quote": "음간(陰干)이면 역행(逆行)을 한다.",
+      "page": "not established; no invented page number"
+    },
+    {
+      "id": "R12",
+      "source_id": "6c95e4e3-c6d2-427a-88f4-16bc3c6891de",
+      "title": "명리심리상담사_전정훈_교안모음.pdf",
+      "source_type": "secondary lecture/academic source",
+      "query_citation_number": 12,
+      "verified_short_quote": "3으로 나눈다는 것이 세 번째의 조건이 된다.",
+      "page": "not established; no invented page number"
+    },
+    {
+      "id": "R15",
+      "source_id": "6c95e4e3-c6d2-427a-88f4-16bc3c6891de",
+      "title": "명리심리상담사_전정훈_교안모음.pdf",
+      "source_type": "secondary lecture/academic source",
+      "query_citation_number": 15,
+      "verified_short_quote": "대운수(大運數)는 만 나이를 대입시켜야 한다.",
+      "page": "not established; no invented page number"
+    },
+    {
+      "id": "R26",
+      "source_id": "6c95e4e3-c6d2-427a-88f4-16bc3c6891de",
+      "title": "명리심리상담사_전정훈_교안모음.pdf",
+      "source_type": "secondary lecture/academic source",
+      "query_citation_number": 26,
+      "verified_short_quote": "좋게 쓰일 때는 새로운 도전이나 좋은 변화와 변동 및 인기를 얻게 되고",
+      "page": "not established; no invented page number"
+    },
+    {
+      "id": "R29",
+      "source_id": "6c95e4e3-c6d2-427a-88f4-16bc3c6891de",
+      "title": "명리심리상담사_전정훈_교안모음.pdf",
+      "source_type": "secondary lecture/academic source",
+      "query_citation_number": 29,
+      "verified_short_quote": "같은 십신(十神)이라도",
+      "page": "not established; no invented page number"
+    },
+    {
+      "id": "R31",
+      "source_id": "5643b9ae-8b51-4ce7-96c8-029e8f591897",
+      "title": "학위논문 『子平眞詮』 명리이론 연구 - 국회도서관",
+      "source_type": "secondary lecture/academic source",
+      "query_citation_number": 31,
+      "verified_short_quote": "어떤 고전 명리서들도 완벽한 것은 없다.",
+      "page": "not established; no invented page number"
+    },
+    {
+      "id": "R32",
+      "source_id": "6c95e4e3-c6d2-427a-88f4-16bc3c6891de",
+      "title": "명리심리상담사_전정훈_교안모음.pdf",
+      "source_type": "secondary lecture/academic source",
+      "query_citation_number": 32,
+      "verified_short_quote": "축술미(丑戌未)는 시세지형(恃勢之刑)이다.",
+      "page": "not established; no invented page number"
+    },
+    {
+      "id": "R4",
+      "source_id": "22bb9419-0501-47fd-8d58-d8473e1bdc52",
+      "title": "역과+명리학.pdf",
+      "source_type": "secondary lecture source",
+      "verified_paraphrase": "이 교안은 운을 후천적·유동적이며 선택 여지가 있는 변화로 설명한다.",
+      "query_citation_number": 4
+    }
+  ],
+  "calculation": {
+    "direction": "reverse under yin-year male convention",
+    "preceding_jie_kst": "1974-01-06T02:19:54.997740+09:00",
+    "birth_kst": "1974-02-02T18:37:00+09:00",
+    "elapsed_days": 27.67853011875,
+    "starting_age_years_approx": 9.22617670625,
+    "formula": "elapsed_days / 3 under the cited traditional convention; not an astronomical law",
+    "sequence": [
+      "甲子",
+      "癸亥",
+      "壬戌",
+      "辛酉",
+      "庚申",
+      "己未",
+      "戊午",
+      "丁巳"
+    ],
+    "current_cycle_under_this_convention": "庚申",
+    "approximate_age_band": [
+      49.22617670625,
+      59.22617670625
+    ],
+    "transition_date": "not fixed across competing counting/solar-time conventions"
+  },
+  "limitations": [
+    "Source-ID/citation mapping is not semantic validation.",
+    "The annual model answer contained additional citation numbers with no matching returned reference; those claims were not adopted wholesale.",
+    "Traditional 1時 in the quoted conversion passage means a two-hour period; do not translate it as one modern hour.",
+    "Known calendar accuracy does not establish predictive accuracy.",
+    "Direct classical critical edition/page provenance and empirical predictive validity are not verified."
+  ]
+}
